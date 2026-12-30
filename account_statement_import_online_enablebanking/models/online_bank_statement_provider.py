@@ -41,6 +41,11 @@ class OnlineBankStatementProviderEnablebanking(models.Model):
         related="enablebanking_application_id.user_id", readonly=True
     )
 
+    autocreate_partner = fields.Boolean(
+        default=False,
+        help="Automatically create a partner when importing bank statements.",
+    )
+
     @api.onchange("enablebanking_application_id")
     def onchange_enablebanking_application_id(self):
         """
@@ -268,6 +273,19 @@ class OnlineBankStatementProviderEnablebanking(models.Model):
                 .sudo()
                 .search([("name", "=ilike", partner_name)], limit=1)
             )
+
+            if not partner_id and self.autocreate_partner:
+                partner_id = (
+                    self.env["res.partner"]
+                    .sudo()
+                    .create(
+                        {
+                            "name": partner_name,
+                            "comment": "Created automatically from bank transaction",
+                        }
+                    )
+                )
+
             if partner_id:
                 vals["partner_id"] = partner_id.id
 

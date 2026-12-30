@@ -1,3 +1,9 @@
+19.0.1.0.7 (2026-12-30)
+Add an option for auto-creating a partner
+
+19.0.1.0.6 (2026-12-29)
+Try to fetch counterparty also from debtor
+
 19.0.1.0.5 (2026-10-27)
 Improve statement line information for better matching
 Prefer ref over remittance information for payment reference, and move remittance information to narration.

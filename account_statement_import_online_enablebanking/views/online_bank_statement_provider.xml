@@ -14,6 +14,7 @@
           string="Enable Banking"
           invisible="service != 'enablebanking'"
         >
+          <field name="autocreate_partner" widget="boolean_toggle" />
           <field name="bank_id" readonly="1" />
           <field
             name="enablebanking_application_id"

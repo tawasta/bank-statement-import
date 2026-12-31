@@ -1,6 +1,7 @@
 19.0.1.0.8 (2026-12-31)
 - Hide configuration error after adding the Enablebanking application
 - Add a human-readable display name
+- Improved partner matching
 
 19.0.1.0.7 (2026-12-30)
 - Add an option for auto-creating a partner

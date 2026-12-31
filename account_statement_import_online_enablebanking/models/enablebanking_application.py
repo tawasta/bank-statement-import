@@ -18,7 +18,11 @@ class EnablebankingApplication(models.Model):
     _description = "Application for Enablebanking authentication"
     _order = "application_id"
 
-    name = fields.Char(compute="_compute_name")
+    name = fields.Char(
+        compute="_compute_name",
+        store=True,
+        copy=False,
+    )
 
     online_bank_statement_provider_ids = fields.One2many(
         comodel_name="online.bank.statement.provider",

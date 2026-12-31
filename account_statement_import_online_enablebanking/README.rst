@@ -131,6 +131,7 @@ Changelog
 
 - Hide configuration error after adding the Enablebanking application
 - Add a human-readable display name
+- Improved partner matching
 
 19.0.1.0.7 (2026-12-30)
 

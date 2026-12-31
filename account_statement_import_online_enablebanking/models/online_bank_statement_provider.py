@@ -266,27 +266,62 @@ class OnlineBankStatementProviderEnablebanking(models.Model):
             "narration": remittance_information,
         }
 
-        # Try to find partner with exact name match
-        if partner_name != "" and partner_name is not None:
+        partner = self._get_or_create_partner(partner_name) if partner_name else None
+        if partner:
+            vals["partner_id"] = partner.id
+
+        return vals
+
+    def _get_or_create_partner(self, partner_name):
+        """
+        Get an existing partner by name
+        Create a new one if autocreate_partner is enabled.
+
+        :param partner_name: The name of the partner to search for
+        :return: The partner record or None if not found and not created.
+        """
+
+        if partner_name == "" or partner_name is None:
+            return None
+
+        res_partner = self.env["res.partner"].sudo()
+
+        # Try to find company partner with exact name match
+        # Here we don't care about multiple matches
+        partner_id = res_partner.search(
+            [
+                ("name", "=ilike", partner_name),
+                ("is_company", "=", True),
+            ],
+            limit=1,
+        )
+
+        # Try to find a person with exact name match
+        # Here we don't accept multiple matches (same name individuals)
+        # TODO: This does leave a possibility of not matching a wrong person
+        # if there is already a partner with the same name as the payer.
+        if not partner_id:
+            partner_id = res_partner.search(
+                [
+                    ("name", "=ilike", partner_name),
+                    ("is_company", "=", False),
+                    ("type", "=", "contact"),
+                ]
+            )
+
+            if len(partner_id) > 1:
+                # Don't match if there are multiple individuals with the same name
+                return None
+
+        if not partner_id and self.autocreate_partner:
             partner_id = (
                 self.env["res.partner"]
                 .sudo()
-                .search([("name", "=ilike", partner_name)], limit=1)
-            )
-
-            if not partner_id and self.autocreate_partner:
-                partner_id = (
-                    self.env["res.partner"]
-                    .sudo()
-                    .create(
-                        {
-                            "name": partner_name,
-                            "comment": "Created automatically from bank transaction",
-                        }
-                    )
+                .create(
+                    {
+                        "name": partner_name,
+                        "comment": "Created automatically from bank transaction",
+                    }
                 )
-
-            if partner_id:
-                vals["partner_id"] = partner_id.id
-
-        return vals
+            )
+        return partner_id

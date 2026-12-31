@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -7,6 +7,11 @@ class AccountJournal(models.Model):
 
     enablebanking_warning = fields.Text(compute="_compute_enablebanking_warning")
 
+    @api.depends(
+        "online_bank_statement_provider_id",
+        "online_bank_statement_provider_id.enablebanking_application_id",
+        "bank_account_id",
+    )
     def _compute_enablebanking_warning(self):
         for record in self:
             provider = record.online_bank_statement_provider_id

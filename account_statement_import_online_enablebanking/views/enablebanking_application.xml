@@ -25,7 +25,10 @@
           />
         </header>
         <sheet string="Form">
-          <group name="enablebanking" string="EnableBanking application">
+          <h1>
+            <field name="name" readonly="1" />
+          </h1>
+          <group name="enablebanking">
             <group name="credentials" string="Credentials">
               <field name="session" invisible="1" />
               <field name="valid_until" invisible="not session" />

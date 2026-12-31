@@ -17,7 +17,12 @@ class EnablebankingApplication(models.Model):
     _name = "enablebanking.application"
     _description = "Application for Enablebanking authentication"
     _order = "application_id"
-    _rec_name = "application_id"
+
+    name = fields.Char(
+        compute="_compute_name",
+        store=True,
+        copy=False,
+    )
 
     online_bank_statement_provider_ids = fields.One2many(
         comodel_name="online.bank.statement.provider",
@@ -105,6 +110,10 @@ class EnablebankingApplication(models.Model):
         if not self.session:
             return {}
         return json.loads(self.session)
+
+    def _compute_name(self):
+        for record in self:
+            record.name = f"{record.bank_id.display_name} ({record.application_id})"
 
     def _compute_session_data(self):
         for record in self:
